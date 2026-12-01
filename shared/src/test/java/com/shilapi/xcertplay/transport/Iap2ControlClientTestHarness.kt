@@ -53,10 +53,11 @@ internal object Iap2ControlClientTestHarness {
 
     @Suppress("UNCHECKED_CAST")
     private fun reflectiveChannel(link: Iap2LinkChannel, frames: List<Iap2Frame>): Iap2CsmChannel {
-        val constructor = Iap2CsmChannel::class.java.declaredConstructors
-            .first { it.parameterCount == 1 }
-            .apply { isAccessible = true }
-        val channel = constructor.newInstance(link) as Iap2CsmChannel
+        val onDiagnostic: (String) -> Unit = {}
+        val constructor = Iap2CsmChannel::class.java.getDeclaredConstructor(
+            Iap2LinkChannel::class.java, Boolean::class.java, Function1::class.java,
+        ).apply { isAccessible = true }
+        val channel = constructor.newInstance(link, false, onDiagnostic)
         val queued = accessibleField(channel, "receivedFrames").get(channel) as java.util.ArrayDeque<Iap2Frame>
         frames.forEach { queued.add(it) }
         return channel
