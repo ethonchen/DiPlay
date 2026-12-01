@@ -40,7 +40,8 @@ class ExistingWifiManagerTest {
     private val wifi = mock(WifiManager::class.java)
     private val info = mock(WifiInfo::class.java)
     private val network = mock(Network::class.java)
-    private val iface = NetworkInterface.getNetworkInterfaces().toList().first { !it.isLoopback }
+    // LinkProperties supply the test addresses. The interface supplies a real IPv6 scope index.
+    private val iface = checkNotNull(NetworkInterface.getByInetAddress(InetAddress.getLoopbackAddress()))
     private lateinit var properties: LinkProperties
     private lateinit var callback: ConnectivityManager.NetworkCallback
     private var changes = 0
