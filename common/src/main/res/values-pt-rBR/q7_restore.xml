@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_q7_restore_title">Restaurar o ponto de acesso do Q7 (experimental)</string>
+    <string name="settings_q7_restore_permission">Permita que o DiPlay altere as configurações do sistema. Depois, volte e conecte-se novamente. Antes da próxima conexão, o DiPlay restaurará o ponto de acesso WPA2 salvo na banda de 2,4 GHz.</string>
+</resources>

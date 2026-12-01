@@ -1,7 +1,6 @@
 package com.shilapi.xcertplay.media
 
 import android.media.AudioFormat
-import android.media.AudioRecord
 import android.media.MediaRecorder
 import org.junit.Assert.*
 import org.junit.Test
@@ -13,11 +12,9 @@ import org.robolectric.annotation.Config
 @Config(sdk = [23], manifest = Config.NONE)
 class Android6CaptureClockTest {
     @Test fun microphoneTimeUsesTheLatencyFallbackWithoutTheApi24TimestampMethod() {
-        val recorder = AudioRecord.Builder().setAudioSource(MediaRecorder.AudioSource.MIC)
-            .setAudioFormat(AudioFormat.Builder().setSampleRate(16000)
-                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                .setChannelMask(AudioFormat.CHANNEL_IN_MONO).build())
-            .setBufferSizeInBytes(4096).build()
+        val recorder = PlatformMicrophoneRecorders.create(
+            MediaRecorder.AudioSource.MIC, 16000, AudioFormat.CHANNEL_IN_MONO, 4096,
+        )
         try {
             val clock = CaptureClock(16000)
             val before = System.nanoTime()
