@@ -49,10 +49,11 @@ internal class ManualHotspotInterfaces(
             }
         }.getOrDefault(emptyList())
         val apEnabled = CarHotspotStatus.isEnabled(context)
+        val observed = if (Build.VERSION.SDK_INT >= 36) {
+            publicTethering?.interfaces ?: legacyApInterfaces()
+        } else legacyApInterfaces()
         val ap = apInterfaces(
-            observed = if (android.os.Build.VERSION.SDK_INT >= 36) {
-                publicTethering?.interfaces ?: legacyApInterfaces()
-            } else legacyApInterfaces(),
+            observed = observed,
             interfaces = interfaces,
             apEnabled = apEnabled,
             upstreams = upstreams,
@@ -63,6 +64,7 @@ internal class ManualHotspotInterfaces(
             interfaces, ap, upstreams, defaultName,
             consistent = before.isSuccess && after.isSuccess && before.getOrNull() == after.getOrNull(),
             apEnabled = apEnabled,
+            platformAp = observed,
         )
     }
 

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_q7_restore_title">Khôi phục điểm phát sóng Q7 (thử nghiệm)</string>
+    <string name="settings_q7_restore_permission">Cho phép DiPlay sửa đổi cài đặt hệ thống, sau đó quay lại và kết nối lại. Trước lần kết nối tiếp theo, DiPlay sẽ khôi phục điểm phát sóng WPA2 đã lưu trên băng tần 2,4 GHz.</string>
+</resources>

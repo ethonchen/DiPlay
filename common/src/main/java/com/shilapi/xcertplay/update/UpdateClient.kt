@@ -73,8 +73,13 @@ internal object UpdateClient {
         }
     }
 
-    internal fun download(url: String, destination: File, onProgress: (Long, Long?) -> Unit) {
-        downloadValidated(url, destination, onProgress = onProgress)
+    internal fun download(
+        url: String,
+        destination: File,
+        openConnection: (URL) -> URLConnection = { it.openConnection() },
+        onProgress: (Long, Long?) -> Unit,
+    ) {
+        downloadValidated(url, destination, openConnection = openConnection, onProgress = onProgress)
     }
 
     internal fun downloadValidated(
@@ -126,7 +131,7 @@ internal object UpdateClient {
                     val buffer = ByteArray(BUFFER_BYTES)
                     while (true) {
                         val read = input.read(buffer)
-                        if (read < 0) break
+                        if (read <= 0) break
                         output.write(buffer, 0, read)
                         written += read
                         if (written > MAXIMUM_DOWNLOAD_BYTES) throw IOException("Download from $url is too large")
@@ -163,7 +168,7 @@ internal object UpdateClient {
         var total = 0
         while (true) {
             val read = stream.read(buffer)
-            if (read < 0) break
+            if (read <= 0) break
             total += read
             if (total > MAXIMUM_TEXT_BYTES) throw IOException("Response from $url is too large")
             output.write(buffer, 0, read)
