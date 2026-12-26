@@ -62,7 +62,7 @@ class Q7UpdateLookupTest {
 
     @Test fun highestAndroidBuildWinsEvenWhenGithubListsAnOlderReleaseFirst() {
         val older = entry().put("tag_name", "v0.2.21-android6-q7-update1")
-        val newer = entry()
+        val newer = entry().put("body", "**Q7** fixes")
         val manifestOld = manifest(49, "v0.2.21-android6-q7-update1")
         // Give each release's manifest its own URL, as GitHub does.
         older.getJSONArray("assets").getJSONObject(1).put("browser_download_url", "${base}old/update.json")
@@ -75,5 +75,7 @@ class Q7UpdateLookupTest {
             UpdateResponse(url, body.toByteArray())
         }
         assertEquals(50L, result?.versionCode)
+        assertEquals("Q7 fixes", result?.releaseNotes)
+        assertEquals("a".repeat(64), result?.sha256)
     }
 }

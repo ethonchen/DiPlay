@@ -46,7 +46,7 @@ Gradle wrapper. Compilation against SDK 37 does not set the installation minimum
 
 CI uploads `DiPlay-Android6-source-only` only after all checks pass. The APK is
 `mobile/build/outputs/apk/debug/mobile-debug.apk`, package
-`com.shihab.diplay.hudtest`, and version `0.2.16-android6-q7-hud-test`.
+`com.shihab.diplay.hudtest`, and version `0.2.23-android6-q7-upstream1-hud-test`.
 Do not install the Home/map-host APK on Android 6.
 
 **The CI/source APK does not contain an accessory authentication identity.** It

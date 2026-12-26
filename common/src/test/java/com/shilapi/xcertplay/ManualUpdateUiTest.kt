@@ -2,6 +2,8 @@ package com.shilapi.xcertplay
 
 import android.app.Application
 import android.content.Intent
+import android.content.pm.PackageInfo
+import android.content.pm.Signature
 import android.net.Uri
 import android.view.View
 import android.view.ViewGroup
@@ -584,6 +586,7 @@ class ManualUpdateUiTest {
     }
 
     /** Serves an APK and its checksum file on the loopback address while [test] runs. */
+    @Suppress("DEPRECATION")
     private fun serveUpdate(
         matchingChecksum: Boolean = true,
         beforeApk: () -> Unit = {},
@@ -598,7 +601,23 @@ class ManualUpdateUiTest {
             exchange.sendResponseHeaders(200, bytes.size.toLong())
             exchange.responseBody.use { it.write(bytes) }
         }
-        serve("/apk", apk, beforeApk)
+        // Model the package metadata Android reads from the test bytes. Q7 checks the
+        // installed signer and build number in addition to the downloaded checksum.
+        val packages = shadowOf(application.packageManager)
+        val installed = packages.getInternalMutablePackageInfo(application.packageName)
+        installed.signatures = arrayOf(Signature(byteArrayOf(1, 2, 3)))
+        val archive = PackageInfo().apply {
+            packageName = installed.packageName
+            longVersionCode = installed.longVersionCode + 1
+            signatures = installed.signatures
+        }
+        val downloads = File(application.cacheDir, "update")
+        val previous = downloads.listFiles().orEmpty().toSet()
+        serve("/apk", apk) {
+            val directory = downloads.listFiles().orEmpty().single { it.isDirectory && it !in previous }
+            packages.setPackageArchiveInfo(File(directory, "DiPlay-99.0.0.apk").absolutePath, archive)
+            beforeApk()
+        }
         serve("/sums", "$hash  DiPlay-99.0.0.apk\n".toByteArray()) {}
         server.executor = workers
         server.start()
