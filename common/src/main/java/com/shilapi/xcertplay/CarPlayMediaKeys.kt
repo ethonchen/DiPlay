@@ -12,6 +12,7 @@ import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -165,6 +166,8 @@ internal object CarPlayMediaKeys {
      * The returned request runs outside the monitor.
      */
     private fun carBluetoothPlayerRequestLocked(): ((String) -> Unit)? {
+        // A backup from a newer head unit may have enabled this on Android 6.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return null
         val context = appContext ?: return null
         if (controller == null || !carBluetoothAudio || !AirPlayPersistence.loadCarBluetoothMusicFocus(context)) return null
         val player = carBluetoothPlayerFocus ?: CarBluetoothPlayerFocus.android(context).also { carBluetoothPlayerFocus = it }

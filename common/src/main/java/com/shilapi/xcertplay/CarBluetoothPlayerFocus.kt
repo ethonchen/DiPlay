@@ -8,6 +8,7 @@ import android.media.session.MediaSession
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import androidx.annotation.RequiresApi
 
 /**
  * "Bring back the car's Bluetooth music (experimental)" (#1450).
@@ -93,6 +94,7 @@ internal class CarBluetoothPlayerFocus(
             else "$BLUETOOTH_PACKAGE.a2dpsink.mbs.A2dpMediaBrowserService",
         )
 
+        @RequiresApi(Build.VERSION_CODES.N)
         fun android(context: Context): CarBluetoothPlayerFocus {
             val app = context.applicationContext
             val main = Handler(Looper.getMainLooper())

@@ -212,8 +212,14 @@ class UpdatePromptDialogTest {
         assertFalse(UpdateAvailability.shouldPrompt(context, release("v0.2.99")))
         assertEquals("settings", ReflectionHelpers.getField<String>(activity, "page"))
         assertEquals("ABOUT", ReflectionHelpers.getField<Any>(activity, "settingsCategory").toString())
-        // Never the saved address: the newest release is looked up at its source.
-        assertEquals(setOf("api.github.com"), asked.toSet())
+        // Q7 retries the release listing, then the signed-build manifest. Never use the cached APK URL.
+        val listing = "https://api.github.com/repos/ethonchen/DiPlay/releases?per_page=30"
+        val manifest = "https://github.com/ethonchen/DiPlay/releases/latest/download/update.json"
+        assertEquals(
+            listOf(listing, "https://gh-proxy.com/$listing", "https://ghproxy.net/$listing",
+                "https://gh-proxy.com/$manifest", "https://ghproxy.net/$manifest", manifest),
+            asked.distinct(),
+        )
         assertEquals("FAILED", ReflectionHelpers.getField<Any>(activity, "updateStage").toString())
     }
 
@@ -613,12 +619,12 @@ class UpdatePromptDialogTest {
         assertFalse(context.getString(R.string.update_up_to_date) in texts)
     }
 
-    /** Refuses every request before a connection is opened, and notes the host that was asked. */
+    /** Refuses every request before a connection is opened, and records the requested URL. */
     private fun withoutNetwork(asked: MutableList<String>, block: () -> Unit) {
         val before = ProxySelector.getDefault()
         ProxySelector.setDefault(object : ProxySelector() {
             override fun select(uri: URI): List<Proxy> {
-                asked += uri.host
+                asked += uri.toString()
                 throw IllegalArgumentException("no network in this test")
             }
             override fun connectFailed(uri: URI, address: SocketAddress, failure: IOException) = Unit

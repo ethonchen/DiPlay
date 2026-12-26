@@ -105,6 +105,18 @@ class CarBluetoothMusicFocusTest {
         assertTrue(asked.isEmpty())
     }
 
+    @Test
+    @Config(sdk = [23])
+    fun android6IgnoresAnEnabledSettingRestoredFromANewerCar() {
+        val (controller, playing) = attach(song)
+        playing(true)
+        CarPlayMediaKeys.onCarPlayScreenShown()
+
+        assertTrue(asked.isEmpty())
+        assertTrue(prepared.isEmpty())
+        assertDiPlayStaysOutOfTheWay(controller)
+    }
+
     @Test fun offByDefaultNothingIsAsked() {
         AirPlayPersistence.saveCarBluetoothMusicFocus(app, false)
         val (_, playing) = attach(song)

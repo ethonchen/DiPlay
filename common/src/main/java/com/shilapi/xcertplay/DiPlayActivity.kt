@@ -2385,11 +2385,14 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                 AirPlayPersistence.loadCarBluetoothAudio(this)) {
                 AirPlayPersistence.saveCarBluetoothAudio(this, it)
             }
-            // Read at each use (#1450), so it needs no reconnect.
-            toggle(card, getString(R.string.settings_car_bluetooth_music_focus),
-                getString(R.string.settings_car_bluetooth_music_focus_description),
-                AirPlayPersistence.loadCarBluetoothMusicFocus(this)) {
-                AirPlayPersistence.saveCarBluetoothMusicFocus(this, it)
+            // MediaController.TransportControls.prepare() was added in Android 7.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                // Read at each use (#1450), so it needs no reconnect.
+                toggle(card, getString(R.string.settings_car_bluetooth_music_focus),
+                    getString(R.string.settings_car_bluetooth_music_focus_description),
+                    AirPlayPersistence.loadCarBluetoothMusicFocus(this)) {
+                    AirPlayPersistence.saveCarBluetoothMusicFocus(this, it)
+                }
             }
             toggle(card, getString(R.string.settings_car_music_link_drop), getString(R.string.settings_car_music_link_drop_description),
                 AirPlayPersistence.loadCarMusicLinkDrop(this)) {
