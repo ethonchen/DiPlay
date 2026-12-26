@@ -1,7 +1,7 @@
 # Android 6.0 / API 23 port
 
-This branch tracks upstream through `2cdf45a22cf7eb1e0e3da106847bee63ab780325`
-(0.2.16 plus the subsequent connection, microphone, update and diagnostic fixes), targeting
+This branch tracks upstream through `1586afea15f2bf2ee49c5e53e5bcf3747ce707a7`
+(0.2.23). The Q7 build is `0.2.23-android6-q7-upstream1` (version code 53), targeting
 Android 6.0, retaining the current UI and protocol implementation. It is an
 experimental compatibility target, not a claim of vehicle validation.
 
@@ -46,7 +46,7 @@ Gradle wrapper. Compilation against SDK 37 does not set the installation minimum
 
 CI uploads `DiPlay-Android6-source-only` only after all checks pass. The APK is
 `mobile/build/outputs/apk/debug/mobile-debug.apk`, package
-`com.shihab.diplay.hudtest`, and version `0.2.16-android6-q7-hud-test`.
+`com.shihab.diplay.hudtest`, and version `0.2.23-android6-q7-upstream1-hud-test`.
 Do not install the Home/map-host APK on Android 6.
 
 **The CI/source APK does not contain an accessory authentication identity.** It

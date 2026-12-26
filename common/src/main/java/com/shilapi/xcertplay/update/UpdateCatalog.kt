@@ -13,6 +13,8 @@ internal data class UpdateRelease(
     val versionCode: Long? = null,
     val manifestUrl: String? = null,
     val size: Long? = null,
+    /** A short plain-text summary from [UpdateReleaseNotes], never the release's whole Markdown body. */
+    val releaseNotes: String = "",
 )
 
 internal object UpdateCatalog {
@@ -75,8 +77,12 @@ internal object UpdateCatalog {
                 if (name == MANIFEST_FILE) manifestUrl = url
             }
             if (apkUrl.isEmpty() || (checksumsUrl.isEmpty() && sha256 == null && manifestUrl == null)) continue
-            result.add(UpdateRelease(release.optString("tag_name"), apkName, apkUrl, checksumsUrl,
-                sha256 = sha256, manifestUrl = manifestUrl, size = size))
+            val tagName = release.optString("tag_name")
+            if (tagName.isBlank()) continue
+            // A release without a description has a JSON null body, which optString would turn into "null".
+            val body = if (release.isNull("body")) "" else release.optString("body")
+            result.add(UpdateRelease(tagName, apkName, apkUrl, checksumsUrl,
+                sha256 = sha256, manifestUrl = manifestUrl, size = size, releaseNotes = UpdateReleaseNotes.summary(body)))
         }
         return result
     }
