@@ -13,12 +13,16 @@ internal object UpdateAvailability {
     private const val VERSION_CODE = "version_code"
     private const val SHA256 = "sha256"
     private const val SIZE = "size"
+    private const val RELEASE_NOTES = "release_notes"
     private const val LAST_ATTEMPT_MILLIS = "last_attempt_millis"
     private const val BACKGROUND_CHECKS = "background_checks"
     private const val LAST_RESULT = "last_result"
     private const val LAST_RESULT_MILLIS = "last_result_millis"
     private const val LAST_INSTALL = "last_install"
     private const val LAST_INSTALL_MILLIS = "last_install_millis"
+    private const val PROMPTED_CODE = "prompted_code"
+    private const val PROMPTED_TAG = "prompted_tag"
+    private const val OFFER_DIALOG = "offer_dialog"
 
     internal const val CHECK_INTERVAL_MILLIS = 24L * 60 * 60 * 1000
 
@@ -32,6 +36,17 @@ internal object UpdateAvailability {
         preferences(context).edit().putBoolean(BACKGROUND_CHECKS, enabled).apply()
     }
 
+    /**
+     * Whether Home may interrupt with a dialog for a release the background check found. Off unless the
+     * driver turns it on in About: a dialog on a car screen is their choice, and Home's notice needs none.
+     */
+    fun offerDialogEnabled(context: Context): Boolean =
+        preferences(context).getBoolean(OFFER_DIALOG, false)
+
+    fun saveOfferDialogEnabled(context: Context, enabled: Boolean) {
+        preferences(context).edit().putBoolean(OFFER_DIALOG, enabled).apply()
+    }
+
     fun available(context: Context, installedVersion: String): UpdateRelease? {
         val values = preferences(context)
         val release = UpdateRelease(
@@ -42,6 +57,7 @@ internal object UpdateAvailability {
             versionCode = values.getLong(VERSION_CODE, 0).takeIf { it > 0 },
             sha256 = values.getString(SHA256, null),
             size = values.getLong(SIZE, 0).takeIf { it > 0 },
+            releaseNotes = values.getString(RELEASE_NOTES, "") ?: "",
         )
         val installedCode = PackageInfoCompat.getLongVersionCode(context.packageManager.getPackageInfo(context.packageName, 0))
         if (UpdateVersion.isNewer(release, installedVersion, installedCode)) return release
@@ -58,6 +74,33 @@ internal object UpdateAvailability {
             .putLong(VERSION_CODE, release.versionCode ?: 0)
             .putString(SHA256, release.sha256)
             .putLong(SIZE, release.size ?: 0)
+            .putString(RELEASE_NOTES, release.releaseNotes)
+            .apply()
+    }
+
+    /**
+     * Whether the dialog has yet to offer [release]. It shows once per version, so a driver who chose
+     * **Later** keeps the notice on Home without being interrupted on every return to it (#945).
+     * The record survives [clear]: a release that disappears and comes back is not news again.
+     * Versions are compared, not tag spellings, so a release retagged `v0.3.0` -> `0.3.0` is not re-offered.
+     * Only a version above the one already offered is news: when a release is withdrawn, the older one
+     * that takes its place is not offered, and neither is the withdrawn one when it returns.
+     */
+    fun shouldPrompt(context: Context, release: UpdateRelease): Boolean {
+        val prompted = preferences(context).getString(PROMPTED_TAG, null) ?: return true
+        // Q7 may publish several builds with the same upstream version.
+        val promptedCode = preferences(context).getLong(PROMPTED_CODE, 0L)
+        if (promptedCode > 0 && release.versionCode != null) return release.versionCode > promptedCode
+        val promptedVersion = UpdateVersion.parse(prompted)
+        val releaseVersion = UpdateVersion.parse(release.tagName)
+        return if (promptedVersion != null && releaseVersion != null) UpdateVersion.isNewer(release.tagName, prompted)
+        else prompted != release.tagName
+    }
+
+    fun recordPrompt(context: Context, release: UpdateRelease) {
+        preferences(context).edit()
+            .putString(PROMPTED_TAG, release.tagName)
+            .putLong(PROMPTED_CODE, release.versionCode ?: 0L)
             .apply()
     }
 
@@ -70,6 +113,7 @@ internal object UpdateAvailability {
             .remove(VERSION_CODE)
             .remove(SHA256)
             .remove(SIZE)
+            .remove(RELEASE_NOTES)
             .apply()
     }
 
@@ -97,6 +141,8 @@ internal object UpdateAvailability {
             ?.let { "${(nowMillis - it).coerceAtLeast(0L) / 60_000} min ago" } ?: "never"
         return "Update check: background=${if (backgroundChecksEnabled(context)) "on" else "off"}; " +
             "lastSuccess=${age(LAST_ATTEMPT_MILLIS)}; cachedRelease=${values.getString(TAG, null) ?: "none"}; " +
+            "offerDialog=${if (offerDialogEnabled(context)) "on" else "off"}; " +
+            "promptedFor=${values.getString(PROMPTED_TAG, null) ?: "none"}; " +
             "lastResult=${values.getString(LAST_RESULT, null) ?: "none"} (${age(LAST_RESULT_MILLIS)}); " +
             "lastInstall=${values.getString(LAST_INSTALL, null) ?: "none"} (${age(LAST_INSTALL_MILLIS)})"
     }

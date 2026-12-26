@@ -1,8 +1,14 @@
 package com.shilapi.xcertplay.update
 
+import java.io.IOException
 import java.net.URL
 import java.net.URLConnection
-import java.io.IOException
+
+/**
+ * The lookup worked and found no release newer than the installed build. A download that meets this
+ * reports "up to date"; it is told apart by type, never by comparing a translated message.
+ */
+internal class NoNewerReleaseException : IOException("No newer release")
 
 internal object UpdateReleaseLookup {
     fun latest(
@@ -28,8 +34,9 @@ internal object UpdateReleaseLookup {
         var failure: IOException? = null
         val updates = releases.mapNotNull { release ->
             try {
-                val resolved = release.manifestUrl?.let { manifest(it, release.tagName, userAgent, openConnection) }
-                    ?: release
+                val resolved = release.manifestUrl?.let {
+                    manifest(it, release.tagName, userAgent, openConnection).copy(releaseNotes = release.releaseNotes)
+                } ?: release
                 resolved.takeIf { UpdateVersion.isNewer(it, installedVersion, installedCode) }
             } catch (error: IOException) {
                 failure = error

@@ -175,9 +175,11 @@ class CarPlayBonjour(
             "bonjourAddressMismatch=${addressMismatchCount.get()} connectProbes=${probeCount.get()} " +
             "connectProbe2xx=${successfulProbeCount.get()} lastProbe=${lastProbe.get()} " +
             "mdnsFamilies=$publishedFamilies mdnsMode=$mdnsMode"
-    private val multicastLock = (context.applicationContext ?: context)
+    // The lock lifts the Wi-Fi chip's multicast filter, which only Android's Wi-Fi service applies. Where
+    // Android has no Wi-Fi service (#294) there is no filter and no lock, and mDNS runs on the chosen interface.
+    private val multicastLock: WifiManager.MulticastLock? = (context.applicationContext ?: context)
         .getSystemService(WifiManager::class.java)
-        .createMulticastLock("carplay-bonjour").apply { setReferenceCounted(false) }
+        ?.createMulticastLock("carplay-bonjour")?.apply { setReferenceCounted(false) }
 
     private var started = false
     @Volatile
@@ -282,7 +284,7 @@ class CarPlayBonjour(
             if (started) return
             started = true
             try {
-                multicastLock.acquire()
+                multicastLock?.acquire()
                 if (useInterfaceMdns) {
                     try {
                         startInterfaceMdns()
@@ -320,7 +322,7 @@ class CarPlayBonjour(
                 interfaceMdns.forEach { dns -> runCatching { dns.close() } }
                 interfaceMdns.clear()
                 publishedFamilies = "none"
-                if (multicastLock.isHeld) multicastLock.release()
+                if (multicastLock?.isHeld == true) multicastLock.release()
                 throw error
             }
         }
@@ -401,7 +403,7 @@ class CarPlayBonjour(
             workerToJoin = worker
             worker = null
             workerToJoin?.interrupt()
-            if (multicastLock.isHeld) multicastLock.release()
+            if (multicastLock?.isHeld == true) multicastLock.release()
         }
         dnsToClose.forEach { dns -> runCatching { dns.close() } }
         workerToJoin?.let(::joinWorker)
